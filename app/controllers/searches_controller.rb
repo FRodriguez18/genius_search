@@ -4,8 +4,8 @@ class SearchesController < ApplicationController
   end
 
   def results
-    @query = params[:q].to_s.strip
-    @page  = (params[:page] || 1).to_i
+    @query = results_params[:q].to_s.strip
+    @page  = (results_params[:page] || 1).to_i
 
     if @query.blank?
       @artist = nil
@@ -13,8 +13,6 @@ class SearchesController < ApplicationController
       @next_page = nil
       return render_results
     end
-
-    # binding.pry
 
     result = Genius::Search.new.call(query: @query, page: @page)
 
@@ -30,10 +28,11 @@ class SearchesController < ApplicationController
     @error = "No artist found for “#{@query}”."
     render_results(status: :not_found)
   rescue Genius::Errors::UpstreamTimeout
-    @error = "The API took too long to respond. Try again later."
+    @error = "Genius took too long to respond. Please try again later."
     render_results(status: :gateway_timeout)
   rescue Genius::Errors::UpstreamError => e
-    @error = "Error fetching API data (#{e.message})."
+    @error = "Error fetching data from Genius. Please try again later."
+    logger.warn "Genius UpstreamError: #{e.message}"
     render_results(status: :bad_gateway)
   end
 
@@ -44,5 +43,9 @@ class SearchesController < ApplicationController
       format.turbo_stream
       format.html { render :results, status: status }
     end
+  end
+
+  def results_params
+    params.permit(:q, :page)
   end
 end

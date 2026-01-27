@@ -1,3 +1,24 @@
-<article class="song">
-  <a href="<%= song.url %>" target="_blank" rel="noreferrer"><%= song.title %></a>
+<article class="group rounded-2xl border border-white/10 bg-white/5 p-4 shadow-lg shadow-black/20 backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/7 hover:shadow-xl hover:shadow-black/30">
+  <a class="flex items-center justify-between gap-4" href="<%= song.url %>" target="_blank" rel="noreferrer">
+    <div class="flex items-center gap-4">
+      <% if song.header_image_thumbnail_url.present? %>
+        <img src="<%= song.header_image_thumbnail_url %>" alt="<%= song.title %>"
+             class="h-12 w-12 rounded-xl object-cover ring-1 ring-white/10" loading="lazy" />
+      <% else %>
+        <div class="h-12 w-12 rounded-xl bg-white/10"></div>
+      <% end %>
+
+      <div class="min-w-0">
+        <span class="block truncate"><%= song.title %></span>
+
+        <span class="block truncate text-xs text-zinc-400 mt-0.5">
+          <%= song.release_year %>
+        </span>
+      </div>
+    </div>
+
+    <span class="shrink-0 rounded-full border border-white/10 bg-zinc-950/30 px-3 py-1 text-xs text-zinc-300">
+      Genius
+    </span>
+  </a>
 </article>

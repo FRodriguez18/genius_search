@@ -1,10 +1,37 @@
-<h1>Artist search</h1>
+<div class="min-h-screen bg-gradient-to-b from-zinc-950 via-zinc-950 to-zinc-900 text-zinc-100">
+  <div class="mx-auto max-w-3xl px-6 py-14">
+    <div class="mb-10">
+      <h1 class="mt-5 text-4xl font-semibold tracking-tight">
+        Find songs by artist
+      </h1>
+    </div>
 
-<%= form_with url: results_search_path, method: :get, data: { turbo_frame: "results" } do |f| %>
-  <%= f.text_field :q, value: params[:q], placeholder: "e.g. Radiohead", autocomplete: "off" %>
-  <%= f.submit "Search" %>
-<% end %>
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-4 shadow-xl shadow-black/30 backdrop-blur">
+      <%= form_with url: results_search_path, method: :get, data: { turbo_frame: "results" }, class: "flex gap-3" do |f| %>
+        <div class="relative flex-1">
+          <div class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-zinc-400">
+            <!-- magnifier icon -->
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" class="opacity-80">
+              <path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke="currentColor" stroke-width="2"/>
+              <path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <%= f.text_field :q,
+                           value: params[:q],
+                           placeholder: "Elton John, Foo Fighters, John Mayer…",
+                           autocomplete: "off",
+                           class: "w-full rounded-xl border border-white/10 bg-zinc-950/40 pl-10 pr-3 py-3 text-zinc-100 placeholder:text-zinc-500 outline-none focus:border-emerald-400/60 focus:ring-2 focus:ring-emerald-400/20" %>
+        </div>
 
-<turbo-frame id="results">
-  <p>Type an artist name to see results.</p>
-</turbo-frame>
+        <%= f.submit "Search",
+                     class: "rounded-xl bg-emerald-400/90 px-5 py-3 font-medium text-zinc-950 shadow-lg shadow-emerald-400/20 hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30" %>
+      <% end %>
+    </div>
+
+    <turbo-frame id="results" class="block mt-8">
+      <div class="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur">
+        <p class="text-zinc-300">Type an artist name to see results.</p>
+      </div>
+    </turbo-frame>
+  </div>
+</div>

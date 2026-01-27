@@ -1,7 +1,7 @@
 # app/services/genius/search_artist_and_songs.rb
 module Genius
   class Search
-    PER_PAGE = 20
+    PER_PAGE = 30
 
     def initialize(client: Client.new, cache: Rails.cache)
       @client = client
@@ -9,7 +9,17 @@ module Genius
     end
 
     def call(query:, page: 1)
-      artist = find_artist(query)
+      artist_json = find_artist(query)
+
+      bio = (page.to_i == 1) ? fetch_artist_bio(artist_json["id"]) : nil
+
+      artist = Genius::Types::Artist.new(
+        id: artist_json["id"],
+        name: artist_json["name"],
+        image_url: artist_json["image_url"],
+        bio: bio
+      )
+
       songs_result = fetch_songs(artist_id: artist.id, page: page)
 
       Genius::Types::Result.new(
@@ -30,22 +40,39 @@ module Genius
 
         raise Errors::NotFound if hits.empty?
 
-        artist_json = hits.first.dig("result", "primary_artist")
-        raise Errors::NotFound if artist_json.blank?
+        artists = hits.map {|h| h["result"]["primary_artist"]}
 
-        Genius::Types::Artist.new(
-          id: artist_json["id"],
-          name: artist_json["name"],
-          image_url: artist_json["image_url"]
-        )
+        # First, we search the results for any artist that matches the query.
+        artist = artists.find do |a|
+          a["name"].match?(/#{query}/i)
+        end
+
+        # If there's no match, we use tally to get the most frequent primary artist in the search results.
+        unless artist.present?
+          artist, = artists.tally.max_by(&:last)
+        end
+
+        raise Errors::NotFound if artist.blank?
+
+        artist
       end
+    end
+
+    def fetch_artist_bio(artist_id)
+      Rails.cache.fetch("genius:artist:#{artist_id}:bio", expires_in: 1.day, race_condition_ttl: 10) do
+        body = @client.get("/artists/#{artist_id}", text_format: "plain")
+        body.dig("response", "artist", "description", "plain").presence ||
+          body.dig("response", "artist", "description").to_s.presence
+      end
+    rescue Genius::Errors::UpstreamTimeout, Genius::Errors::UpstreamError
+      nil
     end
 
     def fetch_songs(artist_id:, page:)
       key = "genius:artist:#{artist_id}:songs:page:#{page}"
 
       @cache.fetch(key, expires_in: 10.minutes, race_condition_ttl: 5) do
-        body = @client.get("/artists/#{artist_id}/songs", per_page: PER_PAGE, page: page)
+        body = @client.get("/artists/#{artist_id}/songs", per_page: PER_PAGE, page: page, sort: "popularity")
         songs_json = body.dig("response", "songs") || []
 
         # Filter to only keep songs where the artist is the primary artist
@@ -54,13 +81,18 @@ module Genius
         end
 
         songs = songs_json.map do |s|
-          Genius::Types::Song.new(id: s["id"], title: s["title"], url: s["url"])
+          Genius::Types::Song.new(
+            id: s["id"],
+            title: s["title"],
+            url: s["url"],
+            release_year: s.dig("release_date_components", "year"),
+            header_image_thumbnail_url: s["header_image_thumbnail_url"]
+          )
         end
 
         next_page = body.dig("response", "next_page")
         { songs: songs, next_page: next_page }
       end
     end
-
   end
 end

@@ -1,17 +1,45 @@
 <turbo-frame id="results">
   <% if error.present? %>
-    <div class="alert"><%= error %></div>
+    <div class="mb-4 rounded-2xl border border-red-500/20 bg-red-500/10 p-4 text-red-100">
+      <%= error %>
+    </div>
   <% end %>
 
   <% if artist.present? %>
-    <h2><%= artist.name %></h2>
+    <div class="mb-4 flex items-center gap-4 rounded-2xl bg-white/10 ring-1 ring-white/8 p-4 sm:p-5 backdrop-blur shadow-lg shadow-black/25">
+      <% if artist.image_url.present? %>
+        <img
+          src="<%= artist.image_url %>"
+          alt="<%= artist.name %>"
+          class="h-17 w-17 sm:h-20 sm:w-20 rounded-2xl object-cover ring-1 ring-white/10"
+          loading="lazy"
+          />
+      <% else %>
+        <div class="h-17 w-17 sm:h-20 sm:w-20 rounded-2xl bg-white/10"></div>
+      <% end %>
+
+      <div class="min-w-0">
+        <p class="text-xs text-zinc-400">Top match</p>
+        <h2 class="truncate text-lg sm:text-2xl font-semibold"><%= artist.name %></h2>
+
+        <% if artist.bio.present? %>
+          <p class="mt-1 text-sm text-zinc-400">
+            <%= truncate_at_sentence(artist.bio, max_length: 260) %>
+          </p>
+      <% end %>
+      </div>
+    </div>
   <% end %>
 
-  <div id="songs">
+  <div id="songs" class="space-y-3">
     <%= render partial: "song", collection: songs, as: :song %>
   </div>
 
   <% if next_page.present? %>
     <%= render "sentinel", query: query, next_page: next_page %>
+  <% elsif artist.present? && songs.blank? && error.blank? %>
+    <div class="mt-4 rounded-2xl border border-white/10 bg-white/5 p-6 text-zinc-300 backdrop-blur">
+      No songs found for this artist.
+    </div>
   <% end %>
 </turbo-frame>

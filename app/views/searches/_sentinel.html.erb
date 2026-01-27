@@ -1,6 +1,11 @@
 <div
   id="infinite-scroll-sentinel"
+  class="mt-4 rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-5 backdrop-blur lg:col-span-2"
   data-controller="infinite-scroll"
   data-infinite-scroll-url-value="<%= results_search_path(q: query, page: next_page, format: :turbo_stream) %>">
-  <p>Loading more…</p>
+
+  <div class="space-y-3 animate-pulse">
+    <div class="h-4 w-2/3 rounded bg-white/10"></div>
+    <div class="h-4 w-1/2 rounded bg-white/10"></div>
+  </div>
 </div>

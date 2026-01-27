@@ -1,24 +1,16 @@
 # README
+This is Genius Search, a Ruby on Rails application that provides a search interface for the Genius API.
+It's flexible enough to support additional sources in the future, but currently only supports the aforementioned API.
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+## How to set up and run the project locally
+1. Run `bundle install`
+2. Run `bin/rails tailwindcss:install` to finish the Tailwind CSS installation.
+3. Use `bin/dev` to run both the Rails server and the front-end build tool concurrently.
+   1. This starts up Overmind running the processes defined in `Procfile.dev`.
+   2. Alternatively, you can use `bin/rails server` to start the Rails server only.
 
-Things you may want to cover:
-
-* Ruby version
-
-* System dependencies
-
-* Configuration
-
-* Database creation
-
-* Database initialization
-
-* How to run the test suite
-
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
+## A few considerations
+- The application uses Tailwind CSS for styling.
+- The application is set up to use Hotwire (Turbo + Stimulus) for interactivity.
+- RackAttack is only enabled in production for demonstrative purposes only.
+- Overmind is used to manage multiple processes during development.
