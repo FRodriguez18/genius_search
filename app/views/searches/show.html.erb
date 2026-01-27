@@ -1,0 +1,10 @@
+<h1>Artist search</h1>
+
+<%= form_with url: results_search_path, method: :get, data: { turbo_frame: "results" } do |f| %>
+  <%= f.text_field :q, value: params[:q], placeholder: "e.g. Radiohead", autocomplete: "off" %>
+  <%= f.submit "Search" %>
+<% end %>
+
+<turbo-frame id="results">
+  <p>Type an artist name to see results.</p>
+</turbo-frame>

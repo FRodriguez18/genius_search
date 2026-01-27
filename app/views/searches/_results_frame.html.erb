@@ -1,0 +1,17 @@
+<turbo-frame id="results">
+  <% if error.present? %>
+    <div class="alert"><%= error %></div>
+  <% end %>
+
+  <% if artist.present? %>
+    <h2><%= artist.name %></h2>
+  <% end %>
+
+  <div id="songs">
+    <%= render partial: "song", collection: songs, as: :song %>
+  </div>
+
+  <% if next_page.present? %>
+    <%= render "sentinel", query: query, next_page: next_page %>
+  <% end %>
+</turbo-frame>

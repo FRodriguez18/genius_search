@@ -1,0 +1,15 @@
+<% if @page == 1 %>
+  <%= turbo_stream.replace "results",
+                           partial: "results_frame",
+                           locals: { query: @query, artist: @artist, songs: @songs, next_page: @next_page, error: @error } %>
+<% else %>
+  <%= turbo_stream.append "songs", partial: "song", collection: @songs, as: :song %>
+
+  <% if @next_page.present? %>
+    <%= turbo_stream.replace "infinite-scroll-sentinel",
+                             partial: "sentinel",
+                             locals: { query: @query, next_page: @next_page } %>
+  <% else %>
+    <%= turbo_stream.remove "infinite-scroll-sentinel" %>
+  <% end %>
+<% end %>
