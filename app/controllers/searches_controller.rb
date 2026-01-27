@@ -5,11 +5,11 @@ class SearchesController < ApplicationController
 
   def results
     @query = results_params[:q].to_s.strip
-    @page  = (results_params[:page] || 1).to_i
+    @page = (results_params[:page] || 1).to_i
 
     if @query.blank?
       @artist = nil
-      @songs  = []
+      @songs = []
       @next_page = nil
       return render_results
     end
@@ -23,7 +23,7 @@ class SearchesController < ApplicationController
     render_results
   rescue Genius::Errors::NotFound
     @artist = nil
-    @songs  = []
+    @songs = []
     @next_page = nil
     @error = "No artist found for “#{@query}”."
     render_results(status: :not_found)
@@ -46,6 +46,6 @@ class SearchesController < ApplicationController
   end
 
   def results_params
-    params.permit(:q, :page)
+    params.permit(:q, :page, :format)
   end
 end

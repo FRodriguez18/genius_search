@@ -7,15 +7,24 @@
     </div>
 
     <div class="rounded-2xl border border-white/10 bg-white/5 p-4 shadow-xl shadow-black/30 backdrop-blur">
-      <%= form_with url: results_search_path, method: :get, data: { turbo_frame: "results" }, class: "flex gap-3" do |f| %>
+      <%= form_with url: results_search_path,
+                    method: :get,
+                    data: {
+                      turbo_frame: "results",
+                      controller: "search-form",
+                      action: "submit->search-form#submitStart",
+                      "search-form-skeleton-html-value": render("results_skeleton")
+                    },
+                    class: "flex flex-col sm:flex-row gap-3" do |f| %>
+
         <div class="relative flex-1">
           <div class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-zinc-400">
-            <!-- magnifier icon -->
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" class="opacity-80">
               <path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke="currentColor" stroke-width="2"/>
               <path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             </svg>
           </div>
+
           <%= f.text_field :q,
                            value: params[:q],
                            placeholder: "Elton John, Foo Fighters, John Mayer…",
@@ -23,13 +32,23 @@
                            class: "w-full rounded-xl border border-white/10 bg-zinc-950/40 pl-10 pr-3 py-3 text-zinc-100 placeholder:text-zinc-500 outline-none focus:border-emerald-400/60 focus:ring-2 focus:ring-emerald-400/20" %>
         </div>
 
-        <%= f.submit "Search",
-                     class: "rounded-xl bg-emerald-400/90 px-5 py-3 font-medium text-zinc-950 shadow-lg shadow-emerald-400/20 hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30" %>
+        <button type="submit"
+                data-search-form-target="button"
+                class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-400/90 px-5 py-3 font-medium text-zinc-950 shadow-lg shadow-emerald-400/20 hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30">
+          <svg data-search-form-target="spinner"
+               class="hidden h-4 w-4 animate-spin"
+               viewBox="0 0 24 24" fill="none">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+            <path class="opacity-75" d="M4 12a8 8 0 0 1 8-8" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+          </svg>
+
+          <span data-search-form-target="buttonLabel">Search</span>
+        </button>
       <% end %>
     </div>
 
-    <turbo-frame id="results" class="block mt-8">
-      <div class="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur">
+    <turbo-frame id="results" class="block mt-8 lg:mt-12">
+      <div class="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur max-w-4xl mx-auto">
         <p class="text-zinc-300">Type an artist name to see results.</p>
       </div>
     </turbo-frame>

@@ -5,13 +5,14 @@ module Genius
 
     def initialize(client: Client.new, cache: Rails.cache)
       @client = client
-      @cache  = cache
+      @cache = cache
     end
 
     def call(query:, page: 1)
       artist_json = find_artist(query)
 
-      bio = (page.to_i == 1) ? fetch_artist_bio(artist_json["id"]) : nil
+      bio = nil
+      bio = fetch_artist_bio(artist_json["id"]) if page.to_i == 1
 
       artist = Genius::Types::Artist.new(
         id: artist_json["id"],
@@ -35,32 +36,38 @@ module Genius
       key = "genius:artist:by_query:#{query.downcase}"
 
       @cache.fetch(key, expires_in: 10.minutes, race_condition_ttl: 5) do
-        body = @client.get("/search", q: query)
+        body = @client.get("/search", { q: query })
         hits = body.dig("response", "hits") || []
 
         raise Errors::NotFound if hits.empty?
 
-        artists = hits.map {|h| h["result"]["primary_artist"]}
-
-        # First, we search the results for any artist that matches the query.
-        artist = artists.find do |a|
-          a["name"].match?(/#{query}/i)
-        end
-
-        # If there's no match, we use tally to get the most frequent primary artist in the search results.
-        unless artist.present?
-          artist, = artists.tally.max_by(&:last)
-        end
-
-        raise Errors::NotFound if artist.blank?
-
-        artist
+        find_matching_artist(hits, query)
       end
     end
 
+    def find_matching_artist(hits, query)
+      artists = hits.map { |h| h["result"]["primary_artist"] }
+
+      # First, we search the results for any artist that matches the query.
+      artist = artists.find do |a|
+        a["name"].match?(/#{query}/i)
+      end
+
+      # If there's no match, we use tally to get the most frequent primary artist in the search results.
+      unless artist.present?
+        artist, = artists.tally.max_by(&:last)
+      end
+
+      raise Errors::NotFound if artist.blank?
+
+      artist
+    end
+
     def fetch_artist_bio(artist_id)
-      Rails.cache.fetch("genius:artist:#{artist_id}:bio", expires_in: 1.day, race_condition_ttl: 10) do
-        body = @client.get("/artists/#{artist_id}", text_format: "plain")
+      key = "genius:artist:#{artist_id}:bio"
+
+      @cache.fetch(key, expires_in: 1.day, race_condition_ttl: 10) do
+        body = @client.get("/artists/#{artist_id}", { text_format: "plain" })
         body.dig("response", "artist", "description", "plain").presence ||
           body.dig("response", "artist", "description").to_s.presence
       end
@@ -72,7 +79,7 @@ module Genius
       key = "genius:artist:#{artist_id}:songs:page:#{page}"
 
       @cache.fetch(key, expires_in: 10.minutes, race_condition_ttl: 5) do
-        body = @client.get("/artists/#{artist_id}/songs", per_page: PER_PAGE, page: page, sort: "popularity")
+        body = @client.get("/artists/#{artist_id}/songs", { per_page: PER_PAGE, page: page, sort: "popularity" })
         songs_json = body.dig("response", "songs") || []
 
         # Filter to only keep songs where the artist is the primary artist

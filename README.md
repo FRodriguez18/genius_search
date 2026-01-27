@@ -9,8 +9,12 @@ It's flexible enough to support additional sources in the future, but currently 
    1. This starts up Overmind running the processes defined in `Procfile.dev`.
    2. Alternatively, you can use `bin/rails server` to start the Rails server only.
 
+## Running tests
+`bundle exec rails test:prepare test`
+
 ## A few considerations
 - The application uses Tailwind CSS for styling.
 - The application is set up to use Hotwire (Turbo + Stimulus) for interactivity.
 - RackAttack is only enabled in production for demonstrative purposes only.
 - Overmind is used to manage multiple processes during development.
+- Pinned minitest to < 6 due to compatibility issue with Rails 8.0.4 line filtering.
